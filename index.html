@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Edit & Convert</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Libraries -->
+    <script src="lib/pdf.min.js"></script>
+    <script src="lib/pdf.worker.min.js"></script>
+    <script src="lib/docx.js"></script>
+    <script src="lib/pdf-lib.min.js"></script>
+</head>
+
+<body>
+    <!-- Background Elements -->
+    <div class="background-orb orb-1"></div>
+    <div class="background-orb orb-2"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">PDF<span>Tools</span></div>
+        <div class="lang-switch">
+            <button id="lang-tr" class="active">TR</button>
+            <button id="lang-en">EN</button>
+        </div>
+    </nav>
+
+    <!-- HOME SCREEN -->
+    <div id="home-screen" class="screen active">
+        <div class="hero-text">
+            <h1 data-i18n="appTitle">PDF Edit & Convert to Word</h1>
+            <p data-i18n="appDesc">PDF dosyalarınızı düzenleyin veya Word belgesine çevirin.</p>
+        </div>
+
+        <div class="cards-container">
+            <!-- Edit Option -->
+            <div class="action-card" id="card-edit">
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" class="icon-svg">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <h3 data-i18n="editTitle">PDF Düzenle</h3>
+                <p data-i18n="editDesc">Metin ekle, çizim yap, vurgula ve düzenle.</p>
+            </div>
+
+            <!-- Convert Option -->
+            <div class="action-card" id="card-convert">
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" class="icon-svg">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M16 13H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M16 17H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M10 9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <h3 data-i18n="convertTitle">PDF'den Word'e</h3>
+                <p data-i18n="convertDesc">PDF dosyalarını düzenlenebilir Word belgesine çevir.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDITOR SCREEN -->
+    <div id="editor-screen" class="screen hidden">
+        <div class="editor-header">
+            <div class="header-left">
+                <button class="icon-btn back-btn" id="editor-back">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7" />
+                    </svg>
+                    <span data-i18n="back">Geri</span>
+                </button>
+                <button class="icon-btn load-pdf-btn hidden" id="load-new-pdf-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    <span data-i18n="newPdf">Yeni PDF</span>
+                </button>
+                <div class="file-info-pill hidden" id="file-info-pill">
+                    <span class="editor-title" id="editor-filename">Dosya Adı</span>
+                    <button class="close-file-btn" id="close-file-btn" title="Dosyayı Kapat">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="3">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="editor-actions hidden" id="editor-actions">
+                <button class="secondary-btn" id="save-pdf-btn" data-i18n="savePdf">PDF İndir</button>
+                <button class="primary-btn" id="send-to-convert-btn" data-i18n="sendToConvert">Word'e Çevir</button>
+            </div>
+        </div>
+
+        <div class="editor-toolbar hidden" id="editor-toolbar">
+            <div class="tools-group">
+                <button class="tool-btn active" id="tool-cursor" title="Seçim">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z" />
+                    </svg>
+                </button>
+                <button class="tool-btn" id="tool-pen" title="Kalem">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                        <path d="M2 2l7.586 7.586" />
+                        <circle cx="11" cy="11" r="2" />
+                    </svg>
+                </button>
+                <button class="tool-btn" id="tool-highlighter" title="Fosforlu Kalem">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 11l-6 6v3h9l3-3" />
+                        <path d="M22 12l-4.6-4.6a2 2 0 0 0-2.8 0l-5.2 5.2a2 2 0 0 0 0 2.8L14 20" />
+                    </svg>
+                </button>
+                <button class="tool-btn" id="tool-eraser" title="Silgi / Beyaz Kalem">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 20H7L3 16C2 15 2 13 3 12L13 2L22 11L20 20Z" />
+                        <path d="M17 17L11 11" />
+                    </svg>
+                </button>
+                <button class="tool-btn" id="tool-text" title="Metin Ekle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 7V4h16v3" />
+                        <path d="M9 20h6" />
+                        <path d="M12 4v16" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="history-group">
+                <button class="tool-btn mini-btn" id="btn-undo" title="Geri Al">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 7v6h6" />
+                        <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+                    </svg>
+                </button>
+                <button class="tool-btn mini-btn" id="btn-redo" title="İleri Al">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 7v6h-6" />
+                        <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="tool-options" id="tool-options-container">
+                <div class="color-option-wrapper" id="color-option-wrapper">
+                    <div class="option-label">Renk</div>
+                    <input type="color" id="color-picker" value="#000000">
+                    <div class="option-separator"></div>
+                </div>
+                <div class="option-label">Boyut</div>
+                <input type="range" id="size-slider" min="1" max="20" value="2">
+                <div class="eraser-text-mode" id="eraser-text-mode" style="display: none;">
+                    <div class="option-separator"></div>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="text-erase-only">
+                        <span>Sadece Eklenenler</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="editor-workspace" id="editor-workspace">
+            <div id="editor-upload-prompt" class="upload-area">
+                <div class="icon-container">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </div>
+                <h3 data-i18n="dragDropTitle">PDF'i buraya sürükleyin</h3>
+                <p data-i18n="dragDropDesc">veya dosya seçmek için tıklayın</p>
+                <input type="file" id="editor-file-input" accept=".pdf" hidden>
+            </div>
+
+            <!-- PDF Container (Restored) -->
+            <div id="pdf-container" class="pdf-container hidden"></div>
+
+            <!-- Modern Zoom Controls -->
+            <div class="pdf-zoom-controls hidden" id="zoom-controls">
+                <button class="pdf-zoom-btn" id="zoom-in" title="Büyüt">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round">
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                </button>
+                <div class="zoom-divider"></div>
+                <button class="pdf-zoom-btn" id="zoom-out" title="Küçült">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round">
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONVERTER SCREEN -->
+    <div id="converter-screen" class="screen hidden">
+        <div class="container">
+            <header>
+                <button class="icon-btn back-btn-simple" id="converter-back"
+                    style="position: absolute; left: 1rem; top: 1rem;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <h1 data-i18n="convertHeader">PDF to Word</h1>
+                <p data-i18n="convertSubHeader">Dönüştürmek istediğiniz dosyaları seçin</p>
+            </header>
+
+            <div class="upload-area" id="drop-zone">
+                <div class="icon-container">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 15V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V15"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M17 8L12 3L7 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M12 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <h3 data-i18n="dragDropTitle">Dosyalarınızı buraya sürükleyin</h3>
+                <p data-i18n="dragDropDesc">veya dosya seçmek için tıklayın</p>
+            </div>
+            <input type="file" id="file-input" accept=".pdf" multiple hidden>
+
+            <div class="file-list-container hidden" id="file-list-container">
+                <ul class="file-list" id="file-list"></ul>
+            </div>
+
+            <div class="status-message" id="status-message"></div>
+            <div class="loader hidden"></div>
+
+            <div class="action-buttons">
+                <button class="primary-btn" id="convert-btn">
+                    <span>Word'e Dönüştür</span>
+                </button>
+                <button class="secondary-btn hidden" id="reset-btn">
+                    <span data-i18n="newFiles">Yeni Dosyalar Dönüştür</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN SCRIPT -->
+    <script src="script.js"></script>
+</body>
+
+</html>
