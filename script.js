@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+
     // --- TRANSLATIONS ---
     const translations = {
         tr: {
